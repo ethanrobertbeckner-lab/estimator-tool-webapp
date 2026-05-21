@@ -265,66 +265,40 @@
     /* ── PDF Preview ── */
     .preview-label {
       font-size: 11px; font-weight: 700; color: var(--text-muted);
-      text-transform: uppercase; letter-spacing: 0.6px;
-      margin-bottom: 8px;
+      text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px;
     }
-    .pdf-preview-wrap {
-      background: #888;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 20px;
-    }
-    #pdf-preview {
-      background: #fff;
-      border-radius: 4px;
-      overflow: hidden;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 11px;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.4);
-    }
-    .pv-header {
-      background: #C81A0E;
-      color: #fff;
-      padding: 10px 14px 8px;
-    }
-    .pv-header .pv-co   { font-size: 14px; font-weight: 700; }
-    .pv-header .pv-sub  { font-size: 9px; opacity: 0.85; margin-top: 1px; }
-    .pv-header .pv-info { font-size: 8px; opacity: 0.78; margin-top: 3px; }
-    .pv-body { padding: 12px 14px; }
-    .pv-project-name { font-size: 14px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
-    .pv-meta { font-size: 9px; color: #666; line-height: 1.6; margin-bottom: 8px; }
-    .pv-divider { height: 2px; background: #C81A0E; margin-bottom: 10px; border-radius: 1px; }
-    .pv-room-hdr {
-      background: #C81A0E; color: #fff;
-      font-size: 10px; font-weight: 700;
-      padding: 4px 8px; border-radius: 3px;
-      margin-bottom: 4px; margin-top: 8px;
-    }
-    .pv-col-hdr {
-      display: flex; justify-content: space-between;
-      font-size: 8px; color: #888; font-weight: 700;
-      padding: 0 2px 2px;
-      border-bottom: 1px solid #ddd;
-      margin-bottom: 3px;
-    }
-    .pv-item {
-      display: flex; justify-content: space-between;
-      font-size: 9.5px; color: #222;
-      padding: 2px 2px;
-      border-bottom: 1px solid #f0f0f0;
-    }
-    .pv-total-bar {
-      background: #C81A0E; color: #fff;
-      display: flex; justify-content: space-between;
-      font-size: 11px; font-weight: 700;
-      padding: 6px 8px; border-radius: 3px;
-      margin-top: 10px;
-    }
-    .pv-footer {
-      font-size: 7.5px; color: #aaa; text-align: center;
-      padding: 6px 0 2px; font-style: italic;
-    }
-    .pv-empty { color: #aaa; font-style: italic; font-size: 10px; text-align: center; padding: 16px 0; }
+    .pdf-preview-wrap { background: #666; border-radius: 10px; padding: 10px; margin-bottom: 20px; }
+    #pdf-preview { background: #fff; border-radius: 3px; overflow: hidden; font-family: Arial, Helvetica, sans-serif; font-size: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.5); }
+    /* Header */
+    .pv-header { background: #333333; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; gap: 8px; }
+    .pv-header-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+    .pv-logo { width: 36px; height: 36px; object-fit: contain; border-radius: 3px; flex-shrink: 0; }
+    .pv-logo-fallback { width: 36px; height: 36px; background: rgba(255,255,255,0.15); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; }
+    .pv-company-name { font-size: 10px; font-weight: 700; line-height: 1.3; }
+    .pv-company-detail { font-size: 7px; opacity: 0.82; line-height: 1.4; }
+    .pv-quote-word { font-size: 22px; font-weight: 900; letter-spacing: 2px; flex-shrink: 0; }
+    /* Info rows */
+    .pv-info-row { display: flex; }
+    .pv-info-cell { flex: 1; font-size: 8px; padding: 4px 10px; }
+    .pv-info-gray { background: #f2f2f2; }
+    .pv-info-white { background: #ffffff; }
+    .pv-info-label { font-weight: 700; }
+    .pv-note { font-style: italic; font-size: 7px; color: #888; padding: 3px 10px 4px; }
+    /* Column header */
+    .pv-col-hdr { background: #333333; color: #fff; display: flex; justify-content: space-between; padding: 3px 10px 3px 18px; font-size: 8px; font-weight: 700; }
+    /* Room rows */
+    .pv-room-hdr { background: #C81A0E; color: #fff; font-size: 8.5px; font-weight: 700; padding: 3px 10px; }
+    .pv-item { display: flex; justify-content: space-between; padding: 2px 10px 2px 18px; font-size: 8px; }
+    .pv-item-desc { flex: 1; }
+    .pv-item-qty { min-width: 20px; text-align: right; }
+    /* Total */
+    .pv-total-sep { height: 1.5px; background: #333; margin: 5px 10px 0; }
+    .pv-total-row { display: flex; justify-content: space-between; padding: 4px 10px; }
+    .pv-total-label { font-size: 10px; font-weight: 700; color: #333; }
+    .pv-total-amt { font-size: 10px; font-weight: 700; color: #C81A0E; }
+    /* Footer */
+    .pv-footer { background: #333333; color: #fff; text-align: center; font-size: 6.5px; padding: 4px 10px; }
+    .pv-empty { color: #aaa; font-style: italic; font-size: 9px; text-align: center; padding: 12px 0; }
 
     /* ── Toast ── */
     #toast {
@@ -917,138 +891,255 @@ function renderPDFPreview() {
   if (!el) return;
   const e = ST.estimate;
   const c = ST.contact;
+  const logoEl = document.querySelector('.hdr-logo');
+  const logoSrc = (logoEl && logoEl.src && logoEl.src.startsWith('data:')) ? logoEl.src : null;
 
   const filledRooms = e.rooms.map(r => ({
     id: r.id, name: r.name,
     lineItems: (r.lineItems || []).filter(i => i.description && i.description.trim())
   })).filter(r => r.lineItems.length > 0);
 
+  let rowIndex = 0;
   let roomsHTML = '';
   if (!filledRooms.length) {
     roomsHTML = '<div class="pv-empty">Add items to see preview</div>';
   } else {
     filledRooms.forEach(room => {
       roomsHTML += '<div class="pv-room-hdr">' + esc(room.name) + '</div>';
-      roomsHTML += '<div class="pv-col-hdr"><span>Description</span><span>Qty</span></div>';
       room.lineItems.forEach(item => {
-        const qty = (item.quantity || 0) % 1 === 0 ? (item.quantity || 0) : (item.quantity || 0).toFixed(1);
-        roomsHTML += '<div class="pv-item"><span>' + esc(item.description) + '</span><span>' + qty + '</span></div>';
+        const bg = rowIndex++ % 2 === 0 ? '#ffffff' : '#f2f2f2';
+        const qty = (item.quantity || 0) % 1 === 0 ? (item.quantity || 0) : Number(item.quantity || 0).toFixed(1);
+        roomsHTML +=
+          '<div class="pv-item" style="background:' + bg + '">' +
+            '<span class="pv-item-desc">' + esc(item.description) + '</span>' +
+            '<span class="pv-item-qty">' + qty + '</span>' +
+          '</div>';
       });
     });
   }
 
-  const metaParts = [];
-  if (e.address)           metaParts.push('Address: ' + esc(e.address));
-  if (e.generalContractor) metaParts.push('GC: ' + esc(e.generalContractor));
-  if (e.date)              metaParts.push('Date: ' + esc(e.date));
+  const logoHTML = logoSrc
+    ? '<img src="' + logoSrc + '" class="pv-logo">'
+    : '<div class="pv-logo-fallback">SW</div>';
 
   el.innerHTML =
     '<div class="pv-header">' +
-      '<div class="pv-co">' + esc(c.company || 'Your Company') + '</div>' +
-      '<div class="pv-sub">Cabinet &amp; Countertop Estimator</div>' +
-      '<div class="pv-info">' + esc(c.address) + ' &nbsp;&middot;&nbsp; ' + esc(c.phone) + ' &nbsp;&middot;&nbsp; ' + esc(c.email) + '</div>' +
+      '<div class="pv-header-left">' +
+        logoHTML +
+        '<div>' +
+          '<div class="pv-company-name">' + esc(c.name || '') + '</div>' +
+          '<div class="pv-company-detail">' + esc(c.company || '') + '</div>' +
+          '<div class="pv-company-detail">' + esc(c.address || '') + '</div>' +
+          '<div class="pv-company-detail">' + esc(c.phone || '') + '</div>' +
+          '<div class="pv-company-detail">' + esc(c.email || '') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pv-quote-word">QUOTE</div>' +
     '</div>' +
-    '<div class="pv-body">' +
-      '<div class="pv-project-name">' + (esc(e.projectName) || 'Project Estimate') + '</div>' +
-      (metaParts.length ? '<div class="pv-meta">' + metaParts.join('<br>') + '</div>' : '') +
-      '<div class="pv-divider"></div>' +
-      roomsHTML +
-      '<div class="pv-total-bar"><span>Project Total</span><span>' + fmt(projectTotal()) + '</span></div>' +
-      '<div class="pv-footer">This quote is valid for 30 days. Prices subject to change without notice.</div>' +
+    '<div class="pv-info-row pv-info-gray">' +
+      '<div class="pv-info-cell"><span class="pv-info-label">Date:</span> ' + esc(e.date || '') + '</div>' +
+      '<div class="pv-info-cell"><span class="pv-info-label">General Contractor:</span> ' + esc(e.generalContractor || '') + '</div>' +
+    '</div>' +
+    '<div class="pv-info-row pv-info-white">' +
+      '<div class="pv-info-cell"><span class="pv-info-label">Project:</span> ' + esc(e.projectName || '') + '</div>' +
+      '<div class="pv-info-cell"><span class="pv-info-label">Address:</span> ' + esc(e.address || '') + '</div>' +
+    '</div>' +
+    '<div class="pv-note">Prices reflect manufacturing, delivery and installation, including all supplies and materials needed.</div>' +
+    '<div class="pv-col-hdr"><span>Description</span><span>Qty</span></div>' +
+    roomsHTML +
+    '<div class="pv-total-sep"></div>' +
+    '<div class="pv-total-row">' +
+      '<span class="pv-total-label">Total:</span>' +
+      '<span class="pv-total-amt">' + fmt(projectTotal()) + '</span>' +
+    '</div>' +
+    '<div class="pv-footer">' +
+      [c.name, c.company, c.address, c.phone, c.email].filter(Boolean).join(' | ') +
     '</div>';
 }
-
 // ── PDF Export ──
 function exportPDF() {
-  if (!window.jspdf) { alert('PDF library not loaded. Please check your internet connection.'); return; }
+  if (!window.jspdf) { alert('PDF library not loaded. Check your internet connection.'); return; }
   const { jsPDF } = window.jspdf;
-  const e   = ST.estimate;
-  const c   = ST.contact;
+  const e = ST.estimate;
+  const c = ST.contact;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
 
-  const RED = [200, 26, 14], BLACK = [26, 26, 26], GRAY = [100, 100, 100], WHITE = [255, 255, 255];
-  const ML = 18, MR = 18, PW = 215.9, CW = PW - ML - MR;
+  const DARK  = [51,  51,  51];   // #333333
+  const RED   = [200, 26,  14];   // #C81A0E
+  const BLACK = [26,  26,  26];
+  const GRAY  = [100, 100, 100];
+  const LGRAY = [242, 242, 242];  // #f2f2f2
+  const WHITE = [255, 255, 255];
+
+  const PW = 215.9, PH = 279.4;
+  const ML = 14, MR = 14;         // left/right margin
+  const CW = PW - ML - MR;
+  const HALF = PW / 2;
+
+  // ── Helper ──
+  const setColor  = (rgb) => doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+  const setFill   = (rgb) => doc.setFillColor(rgb[0], rgb[1], rgb[2]);
+  const setDraw   = (rgb) => doc.setDrawColor(rgb[0], rgb[1], rgb[2]);
+
   let y = 0;
+  const checkPage = (need) => {
+    if (y + (need || 20) > PH - 18) { doc.addPage(); y = 10; }
+  };
 
-  const checkPage = (need) => { if (y + (need || 18) > 268) { doc.addPage(); y = 18; } };
+  // ══════════════════════════════════════════
+  // HEADER — dark gray bar
+  // ══════════════════════════════════════════
+  const HDR_H = 38;
+  setFill(DARK);
+  doc.rect(0, 0, PW, HDR_H, 'F');
 
-  doc.setFillColor(RED[0], RED[1], RED[2]);
-  doc.rect(0, 0, PW, 32, 'F');
-  doc.setTextColor(WHITE[0], WHITE[1], WHITE[2]);
-  doc.setFont('helvetica', 'bold');   doc.setFontSize(17);
-  doc.text(c.company || 'Sego Woodworking', ML, 12);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-  doc.text('Cabinet & Countertop Estimator', ML, 19.5);
-  doc.setFontSize(8.5);
-  doc.text([c.address, c.phone, c.email].filter(Boolean).join('  \u00B7  '), ML, 27);
+  // Logo (extracted from img tag if available)
+  const logoEl = document.querySelector('.hdr-logo');
+  const logoSrc = (logoEl && logoEl.src && logoEl.src.startsWith('data:')) ? logoEl.src : null;
+  const LOGO_X = ML, LOGO_Y = 5, LOGO_W = 24, LOGO_H = 24;
+  if (logoSrc) {
+    try { doc.addImage(logoSrc, 'JPEG', LOGO_X, LOGO_Y, LOGO_W, LOGO_H); } catch(e) {}
+  }
 
-  y = 42;
-  doc.setTextColor(BLACK[0], BLACK[1], BLACK[2]);
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
-  doc.text(e.projectName || 'Project Estimate', ML, y);
-  y += 8;
+  // Company info text (right of logo)
+  const TXT_X = logoSrc ? LOGO_X + LOGO_W + 4 : ML;
+  setColor(WHITE);
+  doc.setFont('helvetica', 'bold');   doc.setFontSize(10);
+  doc.text(c.name    || '', TXT_X, 12);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+  doc.text(c.company || '', TXT_X, 17);
+  doc.text(c.address || '', TXT_X, 21.5);
+  doc.text(c.phone   || '', TXT_X, 26);
+  doc.text(c.email   || '', TXT_X, 30.5);
 
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-  doc.setTextColor(GRAY[0], GRAY[1], GRAY[2]);
-  if (e.address)           { doc.text('Address: '            + e.address,           ML, y); y += 6; }
-  if (e.generalContractor) { doc.text('General Contractor: ' + e.generalContractor, ML, y); y += 6; }
-  if (e.date)              { doc.text('Date: '               + e.date,              ML, y); y += 6; }
-  y += 3;
+  // "QUOTE" far right
+  setColor(WHITE);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(28);
+  doc.text('QUOTE', PW - MR, 27, { align: 'right' });
 
-  doc.setDrawColor(RED[0], RED[1], RED[2]); doc.setLineWidth(0.6);
-  doc.line(ML, y, PW - MR, y); y += 10;
+  y = HDR_H;
 
+  // ══════════════════════════════════════════
+  // INFO ROWS
+  // ══════════════════════════════════════════
+  const ROW_H = 10;
+  const labelW = 28; // approx width of label before value
+
+  // Row 1 — gray: Date | GC
+  setFill(LGRAY);
+  doc.rect(0, y, PW, ROW_H, 'F');
+  setColor(BLACK);
+  doc.setFont('helvetica', 'bold');   doc.setFontSize(8.5);
+  doc.text('Date:', ML, y + 6.5);
+  doc.setFont('helvetica', 'normal');
+  doc.text(e.date || '', ML + 10, y + 6.5);
+  doc.setFont('helvetica', 'bold');
+  doc.text('General Contractor:', HALF + 2, y + 6.5);
+  doc.setFont('helvetica', 'normal');
+  doc.text(e.generalContractor || '', HALF + 38, y + 6.5);
+  y += ROW_H;
+
+  // Row 2 — white: Project | Address
+  setFill(WHITE);
+  doc.rect(0, y, PW, ROW_H, 'F');
+  setColor(BLACK);
+  doc.setFont('helvetica', 'bold');   doc.setFontSize(8.5);
+  doc.text('Project:', ML, y + 6.5);
+  doc.setFont('helvetica', 'normal');
+  doc.text(e.projectName || '', ML + 14, y + 6.5);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Address:', HALF + 2, y + 6.5);
+  doc.setFont('helvetica', 'normal');
+  doc.text(e.address || '', HALF + 17, y + 6.5);
+  y += ROW_H;
+
+  // Italic note
+  setColor(GRAY);
+  doc.setFont('helvetica', 'italic'); doc.setFontSize(7.5);
+  doc.text(
+    'Prices reflect manufacturing, delivery and installation, including all supplies and materials needed.',
+    ML, y + 5
+  );
+  y += 9;
+
+  // ══════════════════════════════════════════
+  // COLUMN HEADER — single, dark gray
+  // ══════════════════════════════════════════
+  const COL_H = 8;
+  setFill(DARK);
+  doc.rect(0, y, PW, COL_H, 'F');
+  setColor(WHITE);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+  doc.text('Description', ML + 6, y + 5.5);
+  doc.text('Qty', PW - MR, y + 5.5, { align: 'right' });
+  y += COL_H;
+
+  // ══════════════════════════════════════════
+  // ROOMS + ITEMS
+  // ══════════════════════════════════════════
+  let rowIdx = 0;
   for (const room of e.rooms) {
     const items = (room.lineItems || []).filter(i => i.description && i.description.trim());
     if (!items.length) continue;
-    checkPage(24);
+    checkPage(14);
 
-    doc.setFillColor(RED[0], RED[1], RED[2]);
-    doc.roundedRect(ML, y - 5.5, CW, 9, 1.5, 1.5, 'F');
-    doc.setTextColor(WHITE[0], WHITE[1], WHITE[2]);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
-    doc.text(room.name, ML + 4, y); y += 10;
+    // Room header (red)
+    const ROOM_H = 7.5;
+    setFill(RED);
+    doc.rect(0, y, PW, ROOM_H, 'F');
+    setColor(WHITE);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
+    doc.text(room.name, ML + 3, y + 5.2);
+    y += ROOM_H;
 
-    doc.setTextColor(GRAY[0], GRAY[1], GRAY[2]);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
-    doc.text('Description', ML, y);
-    doc.text('Qty', PW - MR, y, { align: 'right' }); y += 4;
-
-    doc.setDrawColor(210, 210, 210); doc.setLineWidth(0.2);
-    doc.line(ML, y, PW - MR, y); y += 5;
-
-    doc.setTextColor(BLACK[0], BLACK[1], BLACK[2]);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+    // Line items
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
     for (const item of items) {
       checkPage(8);
-      doc.text(item.description, ML, y);
+      const ITEM_H = 7;
+      const bg = rowIdx++ % 2 === 0 ? WHITE : LGRAY;
+      setFill(bg);
+      doc.rect(0, y, PW, ITEM_H, 'F');
+      setColor(BLACK);
+      doc.text(item.description, ML + 6, y + 5);
       const qty = item.quantity || 0;
-      doc.text(qty % 1 === 0 ? String(qty) : qty.toFixed(1), PW - MR, y, { align: 'right' });
-      y += 7;
+      doc.text(qty % 1 === 0 ? String(qty) : qty.toFixed(1), PW - MR, y + 5, { align: 'right' });
+      y += ITEM_H;
     }
-    y += 5;
   }
 
-  checkPage(18);
-  doc.setDrawColor(RED[0], RED[1], RED[2]); doc.setLineWidth(0.5);
-  doc.line(ML, y, PW - MR, y); y += 2;
+  // ══════════════════════════════════════════
+  // TOTAL
+  // ══════════════════════════════════════════
+  checkPage(20);
+  y += 4;
+  setDraw(DARK); doc.setLineWidth(0.6);
+  doc.line(ML, y, PW - MR, y);
+  y += 2;
 
-  doc.setFillColor(RED[0], RED[1], RED[2]);
-  doc.roundedRect(ML, y, CW, 11, 1.5, 1.5, 'F');
-  doc.setTextColor(WHITE[0], WHITE[1], WHITE[2]);
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
-  doc.text('Project Total', ML + 4, y + 7.5);
-  doc.text(fmt(projectTotal()), PW - MR - 4, y + 7.5, { align: 'right' });
+  setColor(BLACK);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+  doc.text('Total:', ML, y + 7);
+  setColor(RED);
+  doc.text(fmt(projectTotal()), PW - MR, y + 7, { align: 'right' });
+  y += 14;
 
-  doc.setTextColor(GRAY[0], GRAY[1], GRAY[2]);
-  doc.setFont('helvetica', 'italic'); doc.setFontSize(8);
-  doc.text('This quote is valid for 30 days. Prices subject to change without notice.', PW / 2, 277, { align: 'center' });
+  // ══════════════════════════════════════════
+  // FOOTER — dark gray
+  // ══════════════════════════════════════════
+  const FTR_H = 10;
+  const FTR_Y = PH - FTR_H;
+  setFill(DARK);
+  doc.rect(0, FTR_Y, PW, FTR_H, 'F');
+  setColor(WHITE);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7);
+  const footerLine = [c.name, c.company, c.address, c.phone, c.email].filter(Boolean).join(' | ');
+  doc.text(footerLine, PW / 2, FTR_Y + 6.5, { align: 'center' });
 
   const fname = (e.projectName || 'quote').replace(/[^a-z0-9\-_ ]/gi, '').trim() || 'quote';
   doc.save(fname + '-quote.pdf');
   toast('PDF downloaded');
 }
-
 // ── Utils ──
 function esc(str) {
   return String(str || '')
