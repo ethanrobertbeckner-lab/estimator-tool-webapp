@@ -46,12 +46,20 @@
       z-index: 10;
     }
     .hdr-logo {
-      width: 42px; height: 42px;
-      background: rgba(255,255,255,0.18);
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 22px;
+      height: 48px;
+      width: auto;
+      border-radius: 8px;
+      object-fit: contain;
       flex-shrink: 0;
+      background: rgba(255,255,255,0.15);
+    }
+    .hdr-logo-fallback {
+      width: 48px; height: 48px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; color: #fff;
+      flex-shrink: 0; letter-spacing: -0.5px;
     }
     .hdr-text h1 { font-size: 15px; font-weight: 700; line-height: 1.2; }
     .hdr-text p  { font-size: 11px; opacity: 0.82; margin-top: 1px; }
@@ -79,13 +87,18 @@
     .nav-btn {
       flex: 1; border: none; background: none; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; font-size: 10px; font-weight: 600; color: var(--text-muted);
+      gap: 4px; font-size: 11px; font-weight: 700; color: var(--text-muted);
       padding: 6px 4px;
       transition: color 0.15s;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
     }
     .nav-btn.active { color: var(--red); }
-    .nav-btn .ni { font-size: 21px; line-height: 1; }
+    .nav-btn .nav-bar {
+      width: 28px; height: 3px; border-radius: 2px;
+      background: transparent; transition: background 0.15s;
+    }
+    .nav-btn.active .nav-bar { background: var(--red); }
 
     /* ── Tab panels ── */
     .tab { display: none; padding: 14px 14px 0; }
@@ -108,12 +121,13 @@
 
     .icon-btn {
       background: none; border: none; cursor: pointer;
-      width: 36px; height: 36px; border-radius: 8px;
+      min-width: 36px; height: 36px; border-radius: 8px;
       display: flex; align-items: center; justify-content: center;
-      color: var(--text-muted); font-size: 17px;
-      transition: background 0.15s;
+      color: var(--text-muted); font-size: 12px; font-weight: 700;
+      transition: background 0.15s, color 0.15s;
+      padding: 0 8px;
     }
-    .icon-btn:active { background: #f5f5f5; }
+    .icon-btn:active { background: #fee2e2; color: #b91c1c; }
 
     /* ── File actions ── */
     .file-actions {
@@ -155,7 +169,7 @@
     }
     .item-row:last-of-type { border-bottom: none; }
     .item-body { flex: 1; padding: 10px 14px; display: flex; flex-direction: column; gap: 7px; }
-    .item-del  { display: flex; align-items: center; padding: 0 8px 0 0; }
+    .item-del  { display: flex; align-items: center; padding: 0 6px 0 0; }
 
     select, .num-input {
       width: 100%; padding: 10px 12px;
@@ -177,7 +191,6 @@
       text-align: center; padding: 44px 20px;
       color: var(--text-muted);
     }
-    .empty .ei { font-size: 52px; margin-bottom: 12px; }
     .empty p { font-size: 15px; line-height: 1.5; }
 
     /* ── Summary tab ── */
@@ -215,22 +228,27 @@
     .sum-room-val  { font-weight: 600; }
 
     /* ── Quote tab ── */
-    .company-card {
-      background: #fff; border-radius: 12px;
-      padding: 14px 16px; margin-bottom: 16px;
-      border-left: 4px solid var(--red);
-      font-size: 13px; line-height: 1.75; color: var(--text);
+    .contact-section {
+      background: #fff; border-radius: 14px;
+      padding: 14px; margin-bottom: 14px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      border-left: 4px solid var(--red);
     }
-    .company-card strong { font-size: 14px; }
+    .contact-section-title {
+      font-size: 11px; font-weight: 700; color: var(--red);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .contact-grid .full { grid-column: 1 / -1; }
 
     .form-grp { margin-bottom: 14px; }
     .form-grp label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
     .txt-input {
-      width: 100%; padding: 12px 14px;
-      border: 1.5px solid var(--border); border-radius: 10px;
-      font-size: 15px; background: #fff; color: var(--text);
-      outline: none; min-height: 48px;
+      width: 100%; padding: 10px 12px;
+      border: 1.5px solid var(--border); border-radius: 9px;
+      font-size: 14px; background: #fff; color: var(--text);
+      outline: none; min-height: 44px;
       -webkit-appearance: none; appearance: none;
     }
     .txt-input:focus { border-color: var(--red); }
@@ -240,9 +258,73 @@
       border-radius: 12px; width: 100%; height: 54px;
       font-size: 16px; font-weight: 700; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      margin-top: 6px; transition: opacity 0.15s;
+      margin-bottom: 18px; transition: opacity 0.15s;
     }
     .pdf-btn:active { opacity: 0.8; }
+
+    /* ── PDF Preview ── */
+    .preview-label {
+      font-size: 11px; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.6px;
+      margin-bottom: 8px;
+    }
+    .pdf-preview-wrap {
+      background: #888;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+    #pdf-preview {
+      background: #fff;
+      border-radius: 4px;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+    }
+    .pv-header {
+      background: #C81A0E;
+      color: #fff;
+      padding: 10px 14px 8px;
+    }
+    .pv-header .pv-co   { font-size: 14px; font-weight: 700; }
+    .pv-header .pv-sub  { font-size: 9px; opacity: 0.85; margin-top: 1px; }
+    .pv-header .pv-info { font-size: 8px; opacity: 0.78; margin-top: 3px; }
+    .pv-body { padding: 12px 14px; }
+    .pv-project-name { font-size: 14px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
+    .pv-meta { font-size: 9px; color: #666; line-height: 1.6; margin-bottom: 8px; }
+    .pv-divider { height: 2px; background: #C81A0E; margin-bottom: 10px; border-radius: 1px; }
+    .pv-room-hdr {
+      background: #C81A0E; color: #fff;
+      font-size: 10px; font-weight: 700;
+      padding: 4px 8px; border-radius: 3px;
+      margin-bottom: 4px; margin-top: 8px;
+    }
+    .pv-col-hdr {
+      display: flex; justify-content: space-between;
+      font-size: 8px; color: #888; font-weight: 700;
+      padding: 0 2px 2px;
+      border-bottom: 1px solid #ddd;
+      margin-bottom: 3px;
+    }
+    .pv-item {
+      display: flex; justify-content: space-between;
+      font-size: 9.5px; color: #222;
+      padding: 2px 2px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .pv-total-bar {
+      background: #C81A0E; color: #fff;
+      display: flex; justify-content: space-between;
+      font-size: 11px; font-weight: 700;
+      padding: 6px 8px; border-radius: 3px;
+      margin-top: 10px;
+    }
+    .pv-footer {
+      font-size: 7.5px; color: #aaa; text-align: center;
+      padding: 6px 0 2px; font-style: italic;
+    }
+    .pv-empty { color: #aaa; font-style: italic; font-size: 10px; text-align: center; padding: 16px 0; }
 
     /* ── Toast ── */
     #toast {
@@ -260,7 +342,9 @@
 <body>
 
 <header>
-  <div class="hdr-logo">&#x1FAB5;</div>
+  <img src="../cabinet-estimator/assets/logo.jpg" alt="Sego Woodworking" class="hdr-logo"
+    onerror="this.style.display='none';document.getElementById('hdr-fallback').style.display='flex'">
+  <div class="hdr-logo-fallback" id="hdr-fallback" style="display:none">SW</div>
   <div class="hdr-text">
     <h1>Sego Woodworking</h1>
     <p>Cabinet &amp; Countertop Estimator</p>
@@ -272,9 +356,9 @@
   <!-- ESTIMATE TAB -->
   <div id="tab-estimate" class="tab active">
     <div class="file-actions">
-      <button class="btn btn-ghost btn-sm" onclick="openFile()">&#128194; Open</button>
-      <button class="btn btn-ghost btn-sm" onclick="newEstimate()">&#10024; New</button>
-      <button class="btn btn-red  btn-sm" onclick="saveFile()">&#128190; Save</button>
+      <button class="btn btn-ghost btn-sm" onclick="openFile()">Open File</button>
+      <button class="btn btn-ghost btn-sm" onclick="newEstimate()">New</button>
+      <button class="btn btn-red  btn-sm" onclick="saveFile()">Save</button>
     </div>
     <div id="rooms-list"></div>
     <button class="btn btn-red btn-full" onclick="addRoom()" style="margin-bottom:14px">+ Add Room</button>
@@ -291,50 +375,101 @@
 
   <!-- QUOTE TAB -->
   <div id="tab-quote" class="tab">
-    <div class="company-card">
-      <strong>Ethan Beckner &mdash; Sego Woodworking</strong><br>
-      6279 N 125 W Whiteland IN 46184<br>
-      317-605-6933 &middot; Ethan@segowoodworking.com
+
+    <!-- Editable contact info -->
+    <div class="contact-section">
+      <div class="contact-section-title">Your Company Info</div>
+      <div class="contact-grid">
+        <div class="full">
+          <div class="form-grp" style="margin-bottom:8px">
+            <label>Name</label>
+            <input type="text" class="txt-input" id="c-name" placeholder="Your name"
+              oninput="saveContact('name',this.value)">
+          </div>
+        </div>
+        <div class="full">
+          <div class="form-grp" style="margin-bottom:8px">
+            <label>Company</label>
+            <input type="text" class="txt-input" id="c-company" placeholder="Company name"
+              oninput="saveContact('company',this.value)">
+          </div>
+        </div>
+        <div class="full">
+          <div class="form-grp" style="margin-bottom:8px">
+            <label>Address</label>
+            <input type="text" class="txt-input" id="c-address" placeholder="Street, City, State ZIP"
+              oninput="saveContact('address',this.value)">
+          </div>
+        </div>
+        <div>
+          <div class="form-grp" style="margin-bottom:0">
+            <label>Phone</label>
+            <input type="tel" class="txt-input" id="c-phone" placeholder="555-000-0000"
+              oninput="saveContact('phone',this.value)">
+          </div>
+        </div>
+        <div>
+          <div class="form-grp" style="margin-bottom:0">
+            <label>Email</label>
+            <input type="email" class="txt-input" id="c-email" placeholder="you@example.com"
+              oninput="saveContact('email',this.value)">
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- Project info -->
     <div class="form-grp">
       <label>Project Name</label>
       <input type="text" class="txt-input" id="q-project" placeholder="e.g. Smith Kitchen Remodel"
-        oninput="ST.estimate.projectName = this.value">
+        oninput="ST.estimate.projectName = this.value; renderPDFPreview()">
     </div>
     <div class="form-grp">
       <label>Project Address</label>
       <input type="text" class="txt-input" id="q-address" placeholder="123 Main St, City IN 46000"
-        oninput="ST.estimate.address = this.value">
+        oninput="ST.estimate.address = this.value; renderPDFPreview()">
     </div>
     <div class="form-grp">
       <label>General Contractor</label>
       <input type="text" class="txt-input" id="q-gc" placeholder="Contractor name (optional)"
-        oninput="ST.estimate.generalContractor = this.value">
+        oninput="ST.estimate.generalContractor = this.value; renderPDFPreview()">
     </div>
     <div class="form-grp">
       <label>Date</label>
       <input type="date" class="txt-input" id="q-date"
-        oninput="ST.estimate.date = this.value">
+        oninput="ST.estimate.date = this.value; renderPDFPreview()">
     </div>
-    <button class="pdf-btn" onclick="exportPDF()">&#128196; Export Quote as PDF</button>
+
+    <button class="pdf-btn" onclick="exportPDF()">Export Quote as PDF</button>
+
+    <!-- Live PDF preview -->
+    <p class="preview-label">Quote Preview</p>
+    <div class="pdf-preview-wrap">
+      <div id="pdf-preview"></div>
+    </div>
+
   </div>
 
 </main>
 
 <nav>
   <button class="nav-btn active" id="nav-estimate" onclick="switchTab('estimate')">
-    <span class="ni">&#128203;</span>Estimate
+    <div class="nav-bar"></div>
+    Estimate
   </button>
   <button class="nav-btn" id="nav-summary" onclick="switchTab('summary')">
-    <span class="ni">&#128176;</span>Summary
+    <div class="nav-bar"></div>
+    Summary
   </button>
   <button class="nav-btn" id="nav-quote" onclick="switchTab('quote')">
-    <span class="ni">&#128196;</span>Quote
+    <div class="nav-bar"></div>
+    Quote
   </button>
 </nav>
 
 <div id="toast"></div>
-<input type="file" id="file-input" accept=".estimator,.json" style="display:none" onchange="handleFileOpen(event)">
+<!-- Accept all files — parse as JSON regardless of extension -->
+<input type="file" id="file-input" style="display:none" onchange="handleFileOpen(event)">
 
 <!-- jsPDF via CDN -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -342,29 +477,75 @@
 'use strict';
 
 // ═══════════════════════════════════════════════════
-// STATE
+// CONSTANTS
 // ═══════════════════════════════════════════════════
 const MARKUP_OPTS = [0, 5, 10, 15, 20, 25, 30];
 
+const DEFAULT_CONTACT = {
+  name:    'Ethan Beckner',
+  company: 'Sego Woodworking',
+  address: '6279 N 125 W Whiteland IN 46184',
+  phone:   '317-605-6933',
+  email:   'Ethan@segowoodworking.com'
+};
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
 const ST = {
   estimate: blankEstimate(),
   products: [],
-  tab: 'estimate'
+  contact:  loadContactFromStorage(),
+  tab:      'estimate'
 };
 
 function blankEstimate() {
+  const room = { id: uid(), name: 'New Room', items: emptyItems(5) };
   return {
     projectName: '',
     address: '',
     generalContractor: '',
     date: new Date().toISOString().slice(0, 10),
     markup: 20,
-    rooms: []
+    rooms: [room]
   };
+}
+
+function emptyItems(count) {
+  return Array.from({ length: count }, () => ({
+    id: uid(), productId: '', productName: '', quantity: 1, unitPrice: 0
+  }));
 }
 
 function uid() {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+
+// ═══════════════════════════════════════════════════
+// CONTACT — localStorage
+// ═══════════════════════════════════════════════════
+function loadContactFromStorage() {
+  try {
+    return Object.assign({}, DEFAULT_CONTACT, JSON.parse(localStorage.getItem('sw_contact') || '{}'));
+  } catch {
+    return { ...DEFAULT_CONTACT };
+  }
+}
+
+function saveContact(field, value) {
+  ST.contact[field] = value;
+  localStorage.setItem('sw_contact', JSON.stringify(ST.contact));
+  renderPDFPreview();
+}
+
+function renderContactFields() {
+  const c = ST.contact;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  set('c-name',    c.name);
+  set('c-company', c.company);
+  set('c-address', c.address);
+  set('c-phone',   c.phone);
+  set('c-email',   c.email);
 }
 
 // ═══════════════════════════════════════════════════
@@ -396,11 +577,13 @@ function handleFileOpen(e) {
   const reader = new FileReader();
   reader.onload = ev => {
     try {
-      ST.estimate = JSON.parse(ev.target.result);
+      // Parse as JSON regardless of file extension
+      const data = JSON.parse(ev.target.result);
+      ST.estimate = data;
       renderAll();
       toast('Estimate loaded');
     } catch {
-      alert('Could not read file. Please select a valid .estimator file.');
+      alert('Could not read file. Make sure it is a valid .estimator file.');
     }
   };
   reader.readAsText(file);
@@ -433,9 +616,10 @@ function saveFile() {
 // MUTATIONS
 // ═══════════════════════════════════════════════════
 function addRoom() {
-  ST.estimate.rooms.push({ id: uid(), name: 'New Room', items: [] });
+  ST.estimate.rooms.push({ id: uid(), name: 'New Room', items: emptyItems(5) });
   renderRooms();
   renderSummary();
+  renderPDFPreview();
 }
 
 function deleteRoom(rid) {
@@ -443,6 +627,7 @@ function deleteRoom(rid) {
   ST.estimate.rooms = ST.estimate.rooms.filter(r => r.id !== rid);
   renderRooms();
   renderSummary();
+  renderPDFPreview();
 }
 
 function addItem(rid) {
@@ -450,6 +635,7 @@ function addItem(rid) {
   if (room) room.items.push({ id: uid(), productId: '', productName: '', quantity: 1, unitPrice: 0 });
   renderRooms();
   renderSummary();
+  renderPDFPreview();
 }
 
 function deleteItem(rid, iid) {
@@ -457,15 +643,16 @@ function deleteItem(rid, iid) {
   if (room) room.items = room.items.filter(i => i.id !== iid);
   renderRooms();
   renderSummary();
+  renderPDFPreview();
 }
 
-// Live handlers (no full re-render to avoid focus loss)
+// Live handlers — no full re-render to avoid losing focus
 function onRoomName(rid, val) {
   const r = ST.estimate.rooms.find(r => r.id === rid);
   if (r) r.name = val;
-  // Update summary room name if visible
   const el = document.querySelector(`[data-sum-room="${rid}"]`);
   if (el) el.textContent = val;
+  renderPDFPreview();
 }
 
 function onProductChange(rid, iid, pid) {
@@ -478,7 +665,6 @@ function onProductChange(rid, iid, pid) {
     item.productId   = prod.id;
     item.productName = prod.name;
     item.unitPrice   = prod.price;
-    // Update the price input without re-render
     const priceEl = document.querySelector(`[data-price="${iid}"]`);
     if (priceEl) priceEl.value = prod.price;
   } else {
@@ -508,9 +694,9 @@ function setMarkup(pct) {
   ST.estimate.markup = pct;
   renderMarkup();
   renderSummaryTotals();
+  renderPDFPreview();
 }
 
-// Update line totals + room subtotals in-place (no re-render)
 function refreshLineTotals(rid) {
   const room = ST.estimate.rooms.find(r => r.id === rid);
   if (!room) return;
@@ -525,6 +711,7 @@ function refreshLineTotals(rid) {
   if (subEl) subEl.textContent = fmt(sub);
   renderSummaryTotals();
   renderSummaryRooms();
+  renderPDFPreview();
 }
 
 // ═══════════════════════════════════════════════════
@@ -547,6 +734,8 @@ function renderAll() {
   renderMarkup();
   renderSummary();
   renderQuoteFields();
+  renderContactFields();
+  renderPDFPreview();
   updateNav();
 }
 
@@ -566,11 +755,7 @@ function updateNav() {
 function renderRooms() {
   const el = document.getElementById('rooms-list');
   if (ST.estimate.rooms.length === 0) {
-    el.innerHTML = `
-      <div class="empty">
-        <div class="ei">&#x1FAB5;</div>
-        <p>No rooms yet.<br>Tap <strong>+ Add Room</strong> to get started.</p>
-      </div>`;
+    el.innerHTML = `<div class="empty"><p>No rooms yet.<br>Tap <strong>+ Add Room</strong> to get started.</p></div>`;
     return;
   }
   el.innerHTML = ST.estimate.rooms.map(roomHTML).join('');
@@ -586,7 +771,7 @@ function roomHTML(room) {
           oninput="onRoomName('${room.id}', this.value)"
           placeholder="Room name" aria-label="Room name">
         <span class="room-subtotal" data-room-sub="${room.id}">${fmt(sub)}</span>
-        <button class="icon-btn" onclick="deleteRoom('${room.id}')" title="Delete room">&#x1F5D1;</button>
+        <button class="icon-btn" onclick="deleteRoom('${room.id}')" title="Delete room">Del</button>
       </div>
       ${itemsHTML}
       <div class="add-item-wrap">
@@ -604,7 +789,7 @@ function itemHTML(rid, item) {
     <div class="item-row">
       <div class="item-body">
         <select onchange="onProductChange('${rid}','${item.id}',this.value)" aria-label="Product">
-          <option value="">&#8212; Select Product &#8212;</option>
+          <option value="">-- Select Product --</option>
           ${opts}
         </select>
         <div class="qty-price-row">
@@ -623,7 +808,7 @@ function itemHTML(rid, item) {
         <div class="line-total" data-line-total="${item.id}">Line Total: ${fmt(total)}</div>
       </div>
       <div class="item-del">
-        <button class="icon-btn" onclick="deleteItem('${rid}','${item.id}')" title="Remove item">&#10005;</button>
+        <button class="icon-btn" onclick="deleteItem('${rid}','${item.id}')" title="Remove item">X</button>
       </div>
     </div>`;
 }
@@ -664,7 +849,7 @@ function renderSummaryTotals() {
     </div>
     <div class="sum-row">
       <span>Markup (${ST.estimate.markup}%)</span>
-      <span>+&nbsp;${fmt(mu)}</span>
+      <span>+ ${fmt(mu)}</span>
     </div>
     <div class="sum-row grand">
       <span>Project Total</span>
@@ -682,6 +867,57 @@ function renderQuoteFields() {
   set('q-date',     e.date);
 }
 
+// ── PDF Preview ──
+function renderPDFPreview() {
+  const el = document.getElementById('pdf-preview');
+  if (!el) return;
+  const e = ST.estimate;
+  const c = ST.contact;
+
+  // Only include rooms that have at least one named item
+  const filledRooms = e.rooms.map(r => ({
+    ...r,
+    items: r.items.filter(i => i.productName)
+  })).filter(r => r.items.length > 0);
+
+  let roomsHTML = '';
+  if (filledRooms.length === 0) {
+    roomsHTML = '<div class="pv-empty">Add items to see preview</div>';
+  } else {
+    filledRooms.forEach(room => {
+      roomsHTML += `<div class="pv-room-hdr">${esc(room.name)}</div>`;
+      roomsHTML += `<div class="pv-col-hdr"><span>Description</span><span>Qty</span></div>`;
+      room.items.forEach(item => {
+        const qty = item.quantity % 1 === 0 ? item.quantity : item.quantity.toFixed(1);
+        roomsHTML += `<div class="pv-item"><span>${esc(item.productName)}</span><span>${qty}</span></div>`;
+      });
+    });
+  }
+
+  const metaParts = [];
+  if (e.address)           metaParts.push('Address: ' + esc(e.address));
+  if (e.generalContractor) metaParts.push('GC: ' + esc(e.generalContractor));
+  if (e.date)              metaParts.push('Date: ' + esc(e.date));
+
+  el.innerHTML = `
+    <div class="pv-header">
+      <div class="pv-co">${esc(c.company || 'Your Company')}</div>
+      <div class="pv-sub">Cabinet &amp; Countertop Estimator</div>
+      <div class="pv-info">${esc(c.address)} &nbsp;&middot;&nbsp; ${esc(c.phone)} &nbsp;&middot;&nbsp; ${esc(c.email)}</div>
+    </div>
+    <div class="pv-body">
+      <div class="pv-project-name">${esc(e.projectName) || 'Project Estimate'}</div>
+      ${metaParts.length ? `<div class="pv-meta">${metaParts.join('<br>')}</div>` : ''}
+      <div class="pv-divider"></div>
+      ${roomsHTML}
+      <div class="pv-total-bar">
+        <span>Project Total</span>
+        <span>${fmt(projectTotal())}</span>
+      </div>
+      <div class="pv-footer">This quote is valid for 30 days. Prices subject to change without notice.</div>
+    </div>`;
+}
+
 // ═══════════════════════════════════════════════════
 // PDF EXPORT
 // ═══════════════════════════════════════════════════
@@ -689,38 +925,40 @@ function exportPDF() {
   if (!window.jspdf) { alert('PDF library not loaded. Please check your internet connection.'); return; }
   const { jsPDF } = window.jspdf;
   const e   = ST.estimate;
+  const c   = ST.contact;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
 
   const RED   = [200, 26, 14];
   const BLACK = [26,  26, 26];
   const GRAY  = [100, 100, 100];
   const WHITE = [255, 255, 255];
-  const ML    = 18;           // left margin
-  const MR    = 18;           // right margin
-  const PW    = 215.9;        // letter width mm
-  const CW    = PW - ML - MR; // content width
+  const ML    = 18;
+  const MR    = 18;
+  const PW    = 215.9;
+  const CW    = PW - ML - MR;
   let y = 0;
 
   const checkPage = (need = 18) => {
     if (y + need > 268) { doc.addPage(); y = 18; }
   };
 
-  // ── Header bar ──
+  // Header bar
   doc.setFillColor(...RED);
   doc.rect(0, 0, PW, 32, 'F');
   doc.setTextColor(...WHITE);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(17);
-  doc.text('Sego Woodworking', ML, 12);
+  doc.text(c.company || 'Sego Woodworking', ML, 12);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   doc.text('Cabinet & Countertop Estimator', ML, 19.5);
   doc.setFontSize(8.5);
-  doc.text('6279 N 125 W Whiteland IN 46184  \u00B7  317-605-6933  \u00B7  Ethan@segowoodworking.com', ML, 27);
+  const contactLine = [c.address, c.phone, c.email].filter(Boolean).join('  \u00B7  ');
+  doc.text(contactLine, ML, 27);
 
   y = 42;
 
-  // ── Project info ──
+  // Project info
   doc.setTextColor(...BLACK);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(15);
@@ -730,9 +968,9 @@ function exportPDF() {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   doc.setTextColor(...GRAY);
-  if (e.address)           { doc.text('Address: ' + e.address, ML, y);                   y += 6; }
+  if (e.address)           { doc.text('Address: ' + e.address, ML, y);                      y += 6; }
   if (e.generalContractor) { doc.text('General Contractor: ' + e.generalContractor, ML, y); y += 6; }
-  if (e.date)              { doc.text('Date: ' + e.date, ML, y);                          y += 6; }
+  if (e.date)              { doc.text('Date: ' + e.date, ML, y);                             y += 6; }
   y += 3;
 
   // Divider
@@ -741,12 +979,12 @@ function exportPDF() {
   doc.line(ML, y, PW - MR, y);
   y += 10;
 
-  // ── Rooms ──
+  // Rooms — skip items with no product name
   for (const room of e.rooms) {
-    if (!room.items || room.items.length === 0) continue;
+    const filledItems = (room.items || []).filter(i => i.productName);
+    if (filledItems.length === 0) continue;
     checkPage(24);
 
-    // Room header (red bar)
     doc.setFillColor(...RED);
     doc.roundedRect(ML, y - 5.5, CW, 9, 1.5, 1.5, 'F');
     doc.setTextColor(...WHITE);
@@ -755,7 +993,6 @@ function exportPDF() {
     doc.text(room.name, ML + 4, y);
     y += 10;
 
-    // Column headers
     doc.setTextColor(...GRAY);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9);
@@ -768,22 +1005,21 @@ function exportPDF() {
     doc.line(ML, y, PW - MR, y);
     y += 5;
 
-    // Items
     doc.setTextColor(...BLACK);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10.5);
 
-    for (const item of room.items) {
+    for (const item of filledItems) {
       checkPage(8);
-      const name = item.productName || '(unnamed item)';
-      doc.text(name, ML, y);
-      doc.text(String(item.quantity % 1 === 0 ? item.quantity : item.quantity.toFixed(1)), PW - MR, y, { align: 'right' });
+      doc.text(item.productName, ML, y);
+      const qtyStr = item.quantity % 1 === 0 ? String(item.quantity) : item.quantity.toFixed(1);
+      doc.text(qtyStr, PW - MR, y, { align: 'right' });
       y += 7;
     }
     y += 5;
   }
 
-  // ── Total footer ──
+  // Total
   checkPage(18);
   doc.setDrawColor(...RED);
   doc.setLineWidth(0.5);
@@ -797,9 +1033,8 @@ function exportPDF() {
   doc.setFontSize(12);
   doc.text('Project Total', ML + 4, y + 7.5);
   doc.text(fmt(projectTotal()), PW - MR - 4, y + 7.5, { align: 'right' });
-  y += 18;
 
-  // Footer note
+  // Footer
   doc.setTextColor(...GRAY);
   doc.setFont('helvetica', 'italic');
   doc.setFontSize(8);
