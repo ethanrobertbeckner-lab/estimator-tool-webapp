@@ -476,9 +476,6 @@
 <script>
 'use strict';
 
-// ═══════════════════════════════════════════════════
-// CONSTANTS
-// ═══════════════════════════════════════════════════
 const MARKUP_OPTS = [0, 5, 10, 15, 20, 25, 30];
 
 const DEFAULT_CONTACT = {
@@ -489,9 +486,6 @@ const DEFAULT_CONTACT = {
   email:   'Ethan@segowoodworking.com'
 };
 
-// ═══════════════════════════════════════════════════
-// STATE
-// ═══════════════════════════════════════════════════
 const ST = {
   estimate: blankEstimate(),
   products: [],
@@ -500,20 +494,19 @@ const ST = {
 };
 
 function blankEstimate() {
-  const room = { id: uid(), name: 'New Room', items: emptyItems(5) };
   return {
     projectName: '',
     address: '',
     generalContractor: '',
     date: new Date().toISOString().slice(0, 10),
-    markup: 20,
-    rooms: [room]
+    markupPercentage: 20,
+    rooms: [{ id: uid(), name: 'New Room', lineItems: emptyItems(5) }]
   };
 }
 
 function emptyItems(count) {
   return Array.from({ length: count }, () => ({
-    id: uid(), productId: '', productName: '', quantity: 1, unitPrice: 0
+    id: uid(), description: '', quantity: 1, unitPrice: 0
   }));
 }
 
@@ -521,14 +514,12 @@ function uid() {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 }
 
-// ═══════════════════════════════════════════════════
-// CONTACT — localStorage
-// ═══════════════════════════════════════════════════
+// ── Contact (localStorage) ──
 function loadContactFromStorage() {
   try {
     return Object.assign({}, DEFAULT_CONTACT, JSON.parse(localStorage.getItem('sw_contact') || '{}'));
   } catch {
-    return { ...DEFAULT_CONTACT };
+    return Object.assign({}, DEFAULT_CONTACT);
   }
 }
 
@@ -548,9 +539,7 @@ function renderContactFields() {
   set('c-email',   c.email);
 }
 
-// ═══════════════════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════════════════
+// ── Init ──
 async function init() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -564,9 +553,7 @@ async function init() {
   renderAll();
 }
 
-// ═══════════════════════════════════════════════════
-// FILE OPS
-// ═══════════════════════════════════════════════════
+// ── File ops ──
 function openFile() {
   document.getElementById('file-input').click();
 }
@@ -577,13 +564,26 @@ function handleFileOpen(e) {
   const reader = new FileReader();
   reader.onload = ev => {
     try {
-      // Parse as JSON regardless of file extension
       const data = JSON.parse(ev.target.result);
-      ST.estimate = data;
+      ST.estimate.rooms = (data.rooms || []).map(room => ({
+        id:        room.id   || uid(),
+        name:      room.name || 'Room',
+        lineItems: (room.lineItems || []).map(item => ({
+          id:          item.id          || uid(),
+          description: item.description || '',
+          quantity:    item.quantity    || 0,
+          unitPrice:   item.unitPrice   || 0
+        }))
+      }));
+      ST.estimate.markupPercentage  = data.markupPercentage  || 20;
+      ST.estimate.projectName       = data.projectName       || '';
+      ST.estimate.address           = data.address           || '';
+      ST.estimate.generalContractor = data.generalContractor || '';
+      ST.estimate.date              = data.date              || new Date().toISOString().slice(0, 10);
       renderAll();
       toast('Estimate loaded');
-    } catch {
-      alert('Could not read file. Make sure it is a valid .estimator file.');
+    } catch (err) {
+      alert('Invalid file format. Please open a valid .estimator file.');
     }
   };
   reader.readAsText(file);
@@ -597,7 +597,15 @@ function newEstimate() {
 }
 
 function saveFile() {
-  const json = JSON.stringify(ST.estimate, null, 2);
+  const data = {
+    rooms:              ST.estimate.rooms,
+    markupPercentage:   ST.estimate.markupPercentage,
+    projectName:        ST.estimate.projectName,
+    address:            ST.estimate.address,
+    generalContractor:  ST.estimate.generalContractor,
+    date:               ST.estimate.date
+  };
+  const json = JSON.stringify(data, null, 2);
   const blob = new Blob([json], { type: 'application/json' });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');
@@ -612,11 +620,9 @@ function saveFile() {
   toast('File saved');
 }
 
-// ═══════════════════════════════════════════════════
-// MUTATIONS
-// ═══════════════════════════════════════════════════
+// ── Mutations ──
 function addRoom() {
-  ST.estimate.rooms.push({ id: uid(), name: 'New Room', items: emptyItems(5) });
+  ST.estimate.rooms.push({ id: uid(), name: 'New Room', lineItems: emptyItems(5) });
   renderRooms();
   renderSummary();
   renderPDFPreview();
@@ -632,7 +638,7 @@ function deleteRoom(rid) {
 
 function addItem(rid) {
   const room = ST.estimate.rooms.find(r => r.id === rid);
-  if (room) room.items.push({ id: uid(), productId: '', productName: '', quantity: 1, unitPrice: 0 });
+  if (room) room.lineItems.push({ id: uid(), description: '', quantity: 1, unitPrice: 0 });
   renderRooms();
   renderSummary();
   renderPDFPreview();
@@ -640,44 +646,76 @@ function addItem(rid) {
 
 function deleteItem(rid, iid) {
   const room = ST.estimate.rooms.find(r => r.id === rid);
-  if (room) room.items = room.items.filter(i => i.id !== iid);
+  if (room) room.lineItems = room.lineItems.filter(i => i.id !== iid);
   renderRooms();
   renderSummary();
   renderPDFPreview();
 }
 
-// Live handlers — no full re-render to avoid losing focus
+// ── Live handlers ──
 function onRoomName(rid, val) {
   const r = ST.estimate.rooms.find(r => r.id === rid);
   if (r) r.name = val;
-  const el = document.querySelector(`[data-sum-room="${rid}"]`);
+  const el = document.querySelector('[data-sum-room="' + rid + '"]');
   if (el) el.textContent = val;
   renderPDFPreview();
 }
 
-function onProductChange(rid, iid, pid) {
+function onProductChange(rid, iid, val) {
   const room = ST.estimate.rooms.find(r => r.id === rid);
   if (!room) return;
-  const item = room.items.find(i => i.id === iid);
+  const item = room.lineItems.find(i => i.id === iid);
   if (!item) return;
-  const prod = ST.products.find(p => p.id === pid);
-  if (prod) {
-    item.productId   = prod.id;
-    item.productName = prod.name;
-    item.unitPrice   = prod.price;
-    const priceEl = document.querySelector(`[data-price="${iid}"]`);
-    if (priceEl) priceEl.value = prod.price;
-  } else {
-    item.productId   = '';
-    item.productName = '';
+
+  if (val === '__custom__') {
+    item.description = '';
+    item.unitPrice   = 0;
+    item._custom     = true;
+    renderRooms();
+    setTimeout(() => {
+      const inp = document.querySelector('[data-custom-input="' + iid + '"]');
+      if (inp) inp.focus();
+    }, 50);
+    return;
   }
+
+  item._custom = false;
+  if (!val) {
+    item.description = '';
+    item.unitPrice   = 0;
+  } else {
+    const prod = ST.products.find(p => p.name === val);
+    if (prod) {
+      item.description = prod.name;
+      item.unitPrice   = prod.price;
+      const priceEl = document.querySelector('[data-price="' + iid + '"]');
+      if (priceEl) priceEl.value = prod.price;
+    }
+  }
+  refreshLineTotals(rid);
+}
+
+function onCustomDesc(rid, iid, val) {
+  const room = ST.estimate.rooms.find(r => r.id === rid);
+  if (!room) return;
+  const item = room.lineItems.find(i => i.id === iid);
+  if (item) item.description = val;
+  renderPDFPreview();
+}
+
+function switchToDropdown(rid, iid) {
+  const room = ST.estimate.rooms.find(r => r.id === rid);
+  if (!room) return;
+  const item = room.lineItems.find(i => i.id === iid);
+  if (item) { item.description = ''; item.unitPrice = 0; item._custom = false; }
+  renderRooms();
   refreshLineTotals(rid);
 }
 
 function onQty(rid, iid, val) {
   const room = ST.estimate.rooms.find(r => r.id === rid);
   if (!room) return;
-  const item = room.items.find(i => i.id === iid);
+  const item = room.lineItems.find(i => i.id === iid);
   if (item) item.quantity = parseFloat(val) || 0;
   refreshLineTotals(rid);
 }
@@ -685,13 +723,13 @@ function onQty(rid, iid, val) {
 function onPrice(rid, iid, val) {
   const room = ST.estimate.rooms.find(r => r.id === rid);
   if (!room) return;
-  const item = room.items.find(i => i.id === iid);
+  const item = room.lineItems.find(i => i.id === iid);
   if (item) item.unitPrice = parseFloat(val) || 0;
   refreshLineTotals(rid);
 }
 
 function setMarkup(pct) {
-  ST.estimate.markup = pct;
+  ST.estimate.markupPercentage = pct;
   renderMarkup();
   renderSummaryTotals();
   renderPDFPreview();
@@ -701,34 +739,30 @@ function refreshLineTotals(rid) {
   const room = ST.estimate.rooms.find(r => r.id === rid);
   if (!room) return;
   let sub = 0;
-  room.items.forEach(item => {
-    const t = item.quantity * item.unitPrice;
+  (room.lineItems || []).forEach(item => {
+    const t = (item.quantity || 0) * (item.unitPrice || 0);
     sub += t;
-    const el = document.querySelector(`[data-line-total="${item.id}"]`);
+    const el = document.querySelector('[data-line-total="' + item.id + '"]');
     if (el) el.textContent = 'Line Total: ' + fmt(t);
   });
-  const subEl = document.querySelector(`[data-room-sub="${rid}"]`);
+  const subEl = document.querySelector('[data-room-sub="' + rid + '"]');
   if (subEl) subEl.textContent = fmt(sub);
   renderSummaryTotals();
   renderSummaryRooms();
   renderPDFPreview();
 }
 
-// ═══════════════════════════════════════════════════
-// CALCULATIONS
-// ═══════════════════════════════════════════════════
-function roomSub(room)  { return room.items.reduce((s, i) => s + i.quantity * i.unitPrice, 0); }
+// ── Calculations ──
+function roomSub(room)  { return (room.lineItems || []).reduce((s, i) => s + (i.quantity || 0) * (i.unitPrice || 0), 0); }
 function grandSub()     { return ST.estimate.rooms.reduce((s, r) => s + roomSub(r), 0); }
-function markupAmt()    { return grandSub() * (ST.estimate.markup / 100); }
+function markupAmt()    { return grandSub() * ((ST.estimate.markupPercentage || 0) / 100); }
 function projectTotal() { return grandSub() + markupAmt(); }
 
 function fmt(n) {
   return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
-// ═══════════════════════════════════════════════════
-// RENDER
-// ═══════════════════════════════════════════════════
+// ── Render ──
 function renderAll() {
   renderRooms();
   renderMarkup();
@@ -751,11 +785,10 @@ function updateNav() {
   });
 }
 
-// ── Estimate tab ──
 function renderRooms() {
   const el = document.getElementById('rooms-list');
-  if (ST.estimate.rooms.length === 0) {
-    el.innerHTML = `<div class="empty"><p>No rooms yet.<br>Tap <strong>+ Add Room</strong> to get started.</p></div>`;
+  if (!ST.estimate.rooms.length) {
+    el.innerHTML = '<div class="empty"><p>No rooms yet.<br>Tap <strong>+ Add Room</strong> to get started.</p></div>';
     return;
   }
   el.innerHTML = ST.estimate.rooms.map(roomHTML).join('');
@@ -763,60 +796,80 @@ function renderRooms() {
 
 function roomHTML(room) {
   const sub = roomSub(room);
-  const itemsHTML = room.items.map(i => itemHTML(room.id, i)).join('');
-  return `
-    <div class="card">
-      <div class="card-hdr">
-        <input class="room-name-input" type="text" value="${esc(room.name)}"
-          oninput="onRoomName('${room.id}', this.value)"
-          placeholder="Room name" aria-label="Room name">
-        <span class="room-subtotal" data-room-sub="${room.id}">${fmt(sub)}</span>
-        <button class="icon-btn" onclick="deleteRoom('${room.id}')" title="Delete room">Del</button>
-      </div>
-      ${itemsHTML}
-      <div class="add-item-wrap">
-        <button class="btn btn-ghost btn-sm btn-full" onclick="addItem('${room.id}')">+ Add Item</button>
-      </div>
-    </div>`;
+  const itemsHTML = (room.lineItems || []).map(i => itemHTML(room.id, i)).join('');
+  return (
+    '<div class="card">' +
+      '<div class="card-hdr">' +
+        '<input class="room-name-input" type="text" value="' + esc(room.name) + '"' +
+          ' oninput="onRoomName(\'' + room.id + '\', this.value)"' +
+          ' placeholder="Room name" aria-label="Room name">' +
+        '<span class="room-subtotal" data-room-sub="' + room.id + '">' + fmt(sub) + '</span>' +
+        '<button class="icon-btn" onclick="deleteRoom(\'' + room.id + '\')" title="Delete room">Del</button>' +
+      '</div>' +
+      itemsHTML +
+      '<div class="add-item-wrap">' +
+        '<button class="btn btn-ghost btn-sm btn-full" onclick="addItem(\'' + room.id + '\')">+ Add Item</button>' +
+      '</div>' +
+    '</div>'
+  );
 }
 
 function itemHTML(rid, item) {
-  const total = item.quantity * item.unitPrice;
-  const opts  = ST.products.map(p =>
-    `<option value="${p.id}"${p.id === item.productId ? ' selected' : ''}>${esc(p.name)}</option>`
+  const total     = (item.quantity || 0) * (item.unitPrice || 0);
+  const isCustom  = item._custom || (item.description && !ST.products.find(p => p.name === item.description));
+
+  const opts = ST.products.map(p =>
+    '<option value="' + esc(p.name) + '"' + (p.name === item.description ? ' selected' : '') + '>' + esc(p.name) + '</option>'
   ).join('');
-  return `
-    <div class="item-row">
-      <div class="item-body">
-        <select onchange="onProductChange('${rid}','${item.id}',this.value)" aria-label="Product">
-          <option value="">-- Select Product --</option>
-          ${opts}
-        </select>
-        <div class="qty-price-row">
-          <div class="field-wrap">
-            <label>Quantity</label>
-            <input class="num-input" type="number" min="0" step="0.5" value="${item.quantity}"
-              oninput="onQty('${rid}','${item.id}',this.value)" aria-label="Quantity">
-          </div>
-          <div class="field-wrap">
-            <label>Unit Price</label>
-            <input class="num-input" type="number" min="0" step="0.01" value="${item.unitPrice}"
-              data-price="${item.id}"
-              oninput="onPrice('${rid}','${item.id}',this.value)" aria-label="Unit price">
-          </div>
-        </div>
-        <div class="line-total" data-line-total="${item.id}">Line Total: ${fmt(total)}</div>
-      </div>
-      <div class="item-del">
-        <button class="icon-btn" onclick="deleteItem('${rid}','${item.id}')" title="Remove item">X</button>
-      </div>
-    </div>`;
+
+  return (
+    '<div class="item-row">' +
+      '<div class="item-body">' +
+        '<select onchange="onProductChange(\'' + rid + '\',\'' + item.id + '\',this.value)"' +
+                ' aria-label="Product"' +
+                ' style="' + (isCustom ? 'display:none' : '') + '">' +
+          '<option value="">-- Select Product --</option>' +
+          opts +
+          '<option value="__custom__">-- Custom Item --</option>' +
+        '</select>' +
+        '<div style="' + (isCustom ? '' : 'display:none') + '">' +
+          '<input type="text" class="txt-input" style="margin-bottom:4px"' +
+                 ' value="' + esc(item.description) + '"' +
+                 ' placeholder="Custom item description"' +
+                 ' data-custom-input="' + item.id + '"' +
+                 ' oninput="onCustomDesc(\'' + rid + '\',\'' + item.id + '\',this.value)"' +
+                 ' aria-label="Custom description">' +
+          '<button class="icon-btn" style="font-size:11px;color:var(--text-muted);width:100%;height:28px"' +
+                  ' onclick="switchToDropdown(\'' + rid + '\',\'' + item.id + '\')">' +
+            'Use product list instead' +
+          '</button>' +
+        '</div>' +
+        '<div class="qty-price-row">' +
+          '<div class="field-wrap">' +
+            '<label>Quantity</label>' +
+            '<input class="num-input" type="number" min="0" step="0.5" value="' + (item.quantity || 0) + '"' +
+                   ' oninput="onQty(\'' + rid + '\',\'' + item.id + '\',this.value)" aria-label="Quantity">' +
+          '</div>' +
+          '<div class="field-wrap">' +
+            '<label>Unit Price</label>' +
+            '<input class="num-input" type="number" min="0" step="0.01" value="' + (item.unitPrice || 0) + '"' +
+                   ' data-price="' + item.id + '"' +
+                   ' oninput="onPrice(\'' + rid + '\',\'' + item.id + '\',this.value)" aria-label="Unit price">' +
+          '</div>' +
+        '</div>' +
+        '<div class="line-total" data-line-total="' + item.id + '">Line Total: ' + fmt(total) + '</div>' +
+      '</div>' +
+      '<div class="item-del">' +
+        '<button class="icon-btn" onclick="deleteItem(\'' + rid + '\',\'' + item.id + '\')" title="Remove item">X</button>' +
+      '</div>' +
+    '</div>'
+  );
 }
 
-// ── Summary tab ──
+// ── Summary ──
 function renderMarkup() {
   document.getElementById('markup-btns').innerHTML = MARKUP_OPTS.map(p =>
-    `<button class="mu-btn${ST.estimate.markup === p ? ' active' : ''}" onclick="setMarkup(${p})">${p}%</button>`
+    '<button class="mu-btn' + (ST.estimate.markupPercentage === p ? ' active' : '') + '" onclick="setMarkup(' + p + ')">' + p + '%</button>'
   ).join('');
 }
 
@@ -827,37 +880,29 @@ function renderSummary() {
 
 function renderSummaryRooms() {
   const el = document.getElementById('sum-rooms');
-  if (ST.estimate.rooms.length === 0) {
+  if (!ST.estimate.rooms.length) {
     el.innerHTML = '<div class="sum-row" style="color:var(--text-muted)">No rooms added yet</div>';
     return;
   }
-  el.innerHTML = ST.estimate.rooms.map(r => `
-    <div class="sum-row">
-      <span class="sum-room-name" data-sum-room="${r.id}">${esc(r.name)}</span>
-      <span class="sum-room-val">${fmt(roomSub(r))}</span>
-    </div>`).join('');
+  el.innerHTML = ST.estimate.rooms.map(r =>
+    '<div class="sum-row">' +
+      '<span class="sum-room-name" data-sum-room="' + r.id + '">' + esc(r.name) + '</span>' +
+      '<span class="sum-room-val">' + fmt(roomSub(r)) + '</span>' +
+    '</div>'
+  ).join('');
 }
 
 function renderSummaryTotals() {
   const sub = grandSub();
   const mu  = markupAmt();
   const tot = projectTotal();
-  document.getElementById('sum-totals').innerHTML = `
-    <div class="sum-row">
-      <span>Subtotal</span>
-      <span>${fmt(sub)}</span>
-    </div>
-    <div class="sum-row">
-      <span>Markup (${ST.estimate.markup}%)</span>
-      <span>+ ${fmt(mu)}</span>
-    </div>
-    <div class="sum-row grand">
-      <span>Project Total</span>
-      <span>${fmt(tot)}</span>
-    </div>`;
+  document.getElementById('sum-totals').innerHTML =
+    '<div class="sum-row"><span>Subtotal</span><span>' + fmt(sub) + '</span></div>' +
+    '<div class="sum-row"><span>Markup (' + (ST.estimate.markupPercentage || 0) + '%)</span><span>+ ' + fmt(mu) + '</span></div>' +
+    '<div class="sum-row grand"><span>Project Total</span><span>' + fmt(tot) + '</span></div>';
 }
 
-// ── Quote tab ──
+// ── Quote ──
 function renderQuoteFields() {
   const e = ST.estimate;
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
@@ -867,29 +912,27 @@ function renderQuoteFields() {
   set('q-date',     e.date);
 }
 
-// ── PDF Preview ──
 function renderPDFPreview() {
   const el = document.getElementById('pdf-preview');
   if (!el) return;
   const e = ST.estimate;
   const c = ST.contact;
 
-  // Only include rooms that have at least one named item
   const filledRooms = e.rooms.map(r => ({
-    ...r,
-    items: r.items.filter(i => i.productName)
-  })).filter(r => r.items.length > 0);
+    id: r.id, name: r.name,
+    lineItems: (r.lineItems || []).filter(i => i.description && i.description.trim())
+  })).filter(r => r.lineItems.length > 0);
 
   let roomsHTML = '';
-  if (filledRooms.length === 0) {
+  if (!filledRooms.length) {
     roomsHTML = '<div class="pv-empty">Add items to see preview</div>';
   } else {
     filledRooms.forEach(room => {
-      roomsHTML += `<div class="pv-room-hdr">${esc(room.name)}</div>`;
-      roomsHTML += `<div class="pv-col-hdr"><span>Description</span><span>Qty</span></div>`;
-      room.items.forEach(item => {
-        const qty = item.quantity % 1 === 0 ? item.quantity : item.quantity.toFixed(1);
-        roomsHTML += `<div class="pv-item"><span>${esc(item.productName)}</span><span>${qty}</span></div>`;
+      roomsHTML += '<div class="pv-room-hdr">' + esc(room.name) + '</div>';
+      roomsHTML += '<div class="pv-col-hdr"><span>Description</span><span>Qty</span></div>';
+      room.lineItems.forEach(item => {
+        const qty = (item.quantity || 0) % 1 === 0 ? (item.quantity || 0) : (item.quantity || 0).toFixed(1);
+        roomsHTML += '<div class="pv-item"><span>' + esc(item.description) + '</span><span>' + qty + '</span></div>';
       });
     });
   }
@@ -899,28 +942,23 @@ function renderPDFPreview() {
   if (e.generalContractor) metaParts.push('GC: ' + esc(e.generalContractor));
   if (e.date)              metaParts.push('Date: ' + esc(e.date));
 
-  el.innerHTML = `
-    <div class="pv-header">
-      <div class="pv-co">${esc(c.company || 'Your Company')}</div>
-      <div class="pv-sub">Cabinet &amp; Countertop Estimator</div>
-      <div class="pv-info">${esc(c.address)} &nbsp;&middot;&nbsp; ${esc(c.phone)} &nbsp;&middot;&nbsp; ${esc(c.email)}</div>
-    </div>
-    <div class="pv-body">
-      <div class="pv-project-name">${esc(e.projectName) || 'Project Estimate'}</div>
-      ${metaParts.length ? `<div class="pv-meta">${metaParts.join('<br>')}</div>` : ''}
-      <div class="pv-divider"></div>
-      ${roomsHTML}
-      <div class="pv-total-bar">
-        <span>Project Total</span>
-        <span>${fmt(projectTotal())}</span>
-      </div>
-      <div class="pv-footer">This quote is valid for 30 days. Prices subject to change without notice.</div>
-    </div>`;
+  el.innerHTML =
+    '<div class="pv-header">' +
+      '<div class="pv-co">' + esc(c.company || 'Your Company') + '</div>' +
+      '<div class="pv-sub">Cabinet &amp; Countertop Estimator</div>' +
+      '<div class="pv-info">' + esc(c.address) + ' &nbsp;&middot;&nbsp; ' + esc(c.phone) + ' &nbsp;&middot;&nbsp; ' + esc(c.email) + '</div>' +
+    '</div>' +
+    '<div class="pv-body">' +
+      '<div class="pv-project-name">' + (esc(e.projectName) || 'Project Estimate') + '</div>' +
+      (metaParts.length ? '<div class="pv-meta">' + metaParts.join('<br>') + '</div>' : '') +
+      '<div class="pv-divider"></div>' +
+      roomsHTML +
+      '<div class="pv-total-bar"><span>Project Total</span><span>' + fmt(projectTotal()) + '</span></div>' +
+      '<div class="pv-footer">This quote is valid for 30 days. Prices subject to change without notice.</div>' +
+    '</div>';
 }
 
-// ═══════════════════════════════════════════════════
-// PDF EXPORT
-// ═══════════════════════════════════════════════════
+// ── PDF Export ──
 function exportPDF() {
   if (!window.jspdf) { alert('PDF library not loaded. Please check your internet connection.'); return; }
   const { jsPDF } = window.jspdf;
@@ -928,116 +966,82 @@ function exportPDF() {
   const c   = ST.contact;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
 
-  const RED   = [200, 26, 14];
-  const BLACK = [26,  26, 26];
-  const GRAY  = [100, 100, 100];
-  const WHITE = [255, 255, 255];
-  const ML    = 18;
-  const MR    = 18;
-  const PW    = 215.9;
-  const CW    = PW - ML - MR;
+  const RED = [200, 26, 14], BLACK = [26, 26, 26], GRAY = [100, 100, 100], WHITE = [255, 255, 255];
+  const ML = 18, MR = 18, PW = 215.9, CW = PW - ML - MR;
   let y = 0;
 
-  const checkPage = (need = 18) => {
-    if (y + need > 268) { doc.addPage(); y = 18; }
-  };
+  const checkPage = (need) => { if (y + (need || 18) > 268) { doc.addPage(); y = 18; } };
 
-  // Header bar
-  doc.setFillColor(...RED);
+  doc.setFillColor(RED[0], RED[1], RED[2]);
   doc.rect(0, 0, PW, 32, 'F');
-  doc.setTextColor(...WHITE);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(17);
+  doc.setTextColor(WHITE[0], WHITE[1], WHITE[2]);
+  doc.setFont('helvetica', 'bold');   doc.setFontSize(17);
   doc.text(c.company || 'Sego Woodworking', ML, 12);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
   doc.text('Cabinet & Countertop Estimator', ML, 19.5);
   doc.setFontSize(8.5);
-  const contactLine = [c.address, c.phone, c.email].filter(Boolean).join('  \u00B7  ');
-  doc.text(contactLine, ML, 27);
+  doc.text([c.address, c.phone, c.email].filter(Boolean).join('  \u00B7  '), ML, 27);
 
   y = 42;
-
-  // Project info
-  doc.setTextColor(...BLACK);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(15);
+  doc.setTextColor(BLACK[0], BLACK[1], BLACK[2]);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
   doc.text(e.projectName || 'Project Estimate', ML, y);
   y += 8;
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
-  doc.setTextColor(...GRAY);
-  if (e.address)           { doc.text('Address: ' + e.address, ML, y);                      y += 6; }
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+  doc.setTextColor(GRAY[0], GRAY[1], GRAY[2]);
+  if (e.address)           { doc.text('Address: '            + e.address,           ML, y); y += 6; }
   if (e.generalContractor) { doc.text('General Contractor: ' + e.generalContractor, ML, y); y += 6; }
-  if (e.date)              { doc.text('Date: ' + e.date, ML, y);                             y += 6; }
+  if (e.date)              { doc.text('Date: '               + e.date,              ML, y); y += 6; }
   y += 3;
 
-  // Divider
-  doc.setDrawColor(...RED);
-  doc.setLineWidth(0.6);
-  doc.line(ML, y, PW - MR, y);
-  y += 10;
+  doc.setDrawColor(RED[0], RED[1], RED[2]); doc.setLineWidth(0.6);
+  doc.line(ML, y, PW - MR, y); y += 10;
 
-  // Rooms — skip items with no product name
   for (const room of e.rooms) {
-    const filledItems = (room.items || []).filter(i => i.productName);
-    if (filledItems.length === 0) continue;
+    const items = (room.lineItems || []).filter(i => i.description && i.description.trim());
+    if (!items.length) continue;
     checkPage(24);
 
-    doc.setFillColor(...RED);
+    doc.setFillColor(RED[0], RED[1], RED[2]);
     doc.roundedRect(ML, y - 5.5, CW, 9, 1.5, 1.5, 'F');
-    doc.setTextColor(...WHITE);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.text(room.name, ML + 4, y);
-    y += 10;
+    doc.setTextColor(WHITE[0], WHITE[1], WHITE[2]);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+    doc.text(room.name, ML + 4, y); y += 10;
 
-    doc.setTextColor(...GRAY);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
+    doc.setTextColor(GRAY[0], GRAY[1], GRAY[2]);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
     doc.text('Description', ML, y);
-    doc.text('Qty', PW - MR, y, { align: 'right' });
-    y += 4;
+    doc.text('Qty', PW - MR, y, { align: 'right' }); y += 4;
 
-    doc.setDrawColor(210, 210, 210);
-    doc.setLineWidth(0.2);
-    doc.line(ML, y, PW - MR, y);
-    y += 5;
+    doc.setDrawColor(210, 210, 210); doc.setLineWidth(0.2);
+    doc.line(ML, y, PW - MR, y); y += 5;
 
-    doc.setTextColor(...BLACK);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10.5);
-
-    for (const item of filledItems) {
+    doc.setTextColor(BLACK[0], BLACK[1], BLACK[2]);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+    for (const item of items) {
       checkPage(8);
-      doc.text(item.productName, ML, y);
-      const qtyStr = item.quantity % 1 === 0 ? String(item.quantity) : item.quantity.toFixed(1);
-      doc.text(qtyStr, PW - MR, y, { align: 'right' });
+      doc.text(item.description, ML, y);
+      const qty = item.quantity || 0;
+      doc.text(qty % 1 === 0 ? String(qty) : qty.toFixed(1), PW - MR, y, { align: 'right' });
       y += 7;
     }
     y += 5;
   }
 
-  // Total
   checkPage(18);
-  doc.setDrawColor(...RED);
-  doc.setLineWidth(0.5);
-  doc.line(ML, y, PW - MR, y);
-  y += 2;
+  doc.setDrawColor(RED[0], RED[1], RED[2]); doc.setLineWidth(0.5);
+  doc.line(ML, y, PW - MR, y); y += 2;
 
-  doc.setFillColor(...RED);
+  doc.setFillColor(RED[0], RED[1], RED[2]);
   doc.roundedRect(ML, y, CW, 11, 1.5, 1.5, 'F');
-  doc.setTextColor(...WHITE);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
+  doc.setTextColor(WHITE[0], WHITE[1], WHITE[2]);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
   doc.text('Project Total', ML + 4, y + 7.5);
   doc.text(fmt(projectTotal()), PW - MR - 4, y + 7.5, { align: 'right' });
 
-  // Footer
-  doc.setTextColor(...GRAY);
-  doc.setFont('helvetica', 'italic');
-  doc.setFontSize(8);
+  doc.setTextColor(GRAY[0], GRAY[1], GRAY[2]);
+  doc.setFont('helvetica', 'italic'); doc.setFontSize(8);
   doc.text('This quote is valid for 30 days. Prices subject to change without notice.', PW / 2, 277, { align: 'center' });
 
   const fname = (e.projectName || 'quote').replace(/[^a-z0-9\-_ ]/gi, '').trim() || 'quote';
@@ -1045,15 +1049,10 @@ function exportPDF() {
   toast('PDF downloaded');
 }
 
-// ═══════════════════════════════════════════════════
-// UTILS
-// ═══════════════════════════════════════════════════
+// ── Utils ──
 function esc(str) {
   return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 let toastTimer;
@@ -1065,9 +1064,6 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-// ═══════════════════════════════════════════════════
-// BOOT
-// ═══════════════════════════════════════════════════
 window.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
