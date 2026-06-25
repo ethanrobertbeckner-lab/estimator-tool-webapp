@@ -41,7 +41,7 @@ C:\DEV\estimatortool\web-app\index.html
 In PowerShell or Command Prompt, from inside `C:\DEV\estimatortool\web-app\`:
 
 ```powershell
-git remote add origin https://github.com/YOUR_USERNAME/cabinet-estimator.git
+git remote add origin https://github.com/ethanrobertbeckner-lab/estimator-tool-for-brad-1.1.git
 git branch -M main
 git push -u origin main
 ```
